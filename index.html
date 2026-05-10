@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ANTICORP">
+<meta name="theme-color" content="#1a1614">
+<title>ANTICORP — Planning</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --red: #CC0000;
+  --black: #1a1614;
+  --dark: #F5F2EC;
+  --card: #FDFAF4;
+  --border: #E2DDD5;
+  --grey: #8a8480;
+  --light: #1a1614;
+  --white: #1a1614;
+  --green: #1a7a32;
+  --orange: #b85f00;
+  --blue: #3355aa;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  background: #F5F2EC;
+  color: #1a1614;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: #F5F2EC;
+  padding: calc(var(--safe-top) + 12px) 16px 0;
+  border-bottom: 2px solid var(--red);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+}
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; line-height: 1; }
+.logo .anti { color: var(--red); }
+.logo .corp { color: var(--light); }
+.launch-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--red);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+/* Progress bar global */
+.global-progress {
+  padding: 8px 0 12px;
+}
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.progress-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--grey);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.progress-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red);
+}
+.progress-track {
+  height: 3px;
+  background: #3a3532;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--red);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 0 0;
+}
+.tab {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--grey);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab.active {
+  color: #1a1614;
+  border-bottom-color: var(--red);
+}
+
+/* ── CONTENT ── */
+.app-content {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--safe-bottom) + 16px);
+}
+.content-inner {
+  padding: 16px;
+}
+
+/* ── SECTION HEADER ── */
+.section-hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  border-left: 3px solid;
+  margin-bottom: 2px;
+}
+.section-hdr:active { opacity: 0.8; }
+.section-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.section-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  color: #1a1614;
+  flex: 1;
+}
+.section-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  color: rgba(255,255,255,0.5);
+  text-align: right;
+  flex-shrink: 0;
+}
+.section-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--red);
+  margin-left: 8px;
+}
+.chevron {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.chevron.open { transform: rotate(90deg); }
+
+/* ── WEEK CARD ── */
+.week-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  display: none;
+}
+.week-card.visible { display: block; }
+
+.week-hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.week-hdr:active { background: #EDE9E1; }
+.week-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a1614;
+}
+.week-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--grey);
+}
+.week-dj {
+  margin-left: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--red);
+}
+.week-done {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--green);
+}
+
+.week-tasks { display: none; }
+.week-tasks.open { display: block; }
+
+/* ── TASK ── */
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.task:last-child { border-bottom: none; }
+.task:active { background: #EDE9E1; }
+.task.done { opacity: 0.45; }
+
+.task-check {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #C8C4BC;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.task.done .task-check {
+  background: var(--green);
+  border-color: var(--green);
+}
+.task-check-icon { display: none; font-size: 11px; }
+.task.done .task-check-icon { display: block; }
+
+.task-body { flex: 1; min-width: 0; }
+.task-letter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 10px;
+  color: var(--red);
+  opacity: 0.5;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+.task-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1a1614;
+  line-height: 1.4;
+}
+.task.done .task-title { text-decoration: line-through; color: var(--grey); }
+.task-desc {
+  font-size: 11px;
+  color: var(--grey);
+  margin-top: 3px;
+  line-height: 1.4;
+  font-style: italic;
+}
+.task-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.tag {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.tag-tool { background: #E8E4DC; border: 1px solid #CCC8C0; color: #555; }
+.tag-dep { background: #FFE8E8; border: 1px solid var(--red); color: var(--red); }
+.tag-dep-fort { background: #FFF0DC; border: 1px solid var(--orange); color: var(--orange); }
+.tag-ms { background: var(--red); color: white; }
+.tag-marque { background: #E8EEFF; border: 1px solid var(--blue); color: var(--blue); }
+.tag-ads { background: #E8F5EC; border: 1px solid var(--green); color: var(--green); }
+.tag-banque { background: #FFF4E0; border: 1px solid var(--orange); color: var(--orange); }
+
+/* ── CHANTIER VIEW ── */
+.chantier-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  display: none;
+}
+.chantier-card.visible { display: block; }
+.chantier-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+}
+.chantier-hdr:active { background: #EDE9E1; }
+.chantier-letter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--red);
+  opacity: 0.2;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 30px;
+}
+.chantier-info { flex: 1; }
+.chantier-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  color: #1a1614;
+  letter-spacing: 1px;
+}
+.chantier-dates {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  color: var(--grey);
+  margin-top: 2px;
+}
+.chantier-prog {
+  text-align: right;
+  flex-shrink: 0;
+}
+.chantier-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+}
+.chantier-tasks { display: none; }
+.chantier-tasks.open { display: block; }
+
+/* ── MILESTONE SPECIAL ── */
+.task.is-milestone {
+  background: #FFF0F0;
+  border-left: 3px solid var(--red);
+}
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--grey);
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* ── DONE SECTION ── */
+.done-section {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.done-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--grey);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding: 0 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header" id="appHeader">
+  <div class="header-top">
+    <div class="logo"><span class="anti">ANTI</span><span class="corp">CORP.</span></div>
+    <div class="launch-badge">★ 2 oct. 2026<br>Planning maître</div>
+  </div>
+  <div class="global-progress">
+    <div class="progress-row">
+      <span class="progress-label">Progression globale</span>
+      <span class="progress-pct" id="globalPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="globalBar" style="width:0%"></div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('semaine')" id="tab-semaine">Par semaine</div>
+    <div class="tab" onclick="switchTab('chantier')" id="tab-chantier">Par chantier</div>
+  </div>
+</div>
+
+<div class="app-content" id="appContent">
+  <div class="content-inner" id="contentInner"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const PHASES = [
+  { id:'p1', name:'Fondations & Marque', color:'#CC0000', weeks:'S01–S06', dates:'12 avril – 17 mai' },
+  { id:'p2', name:'Production Films', color:'#333', weeks:'S07–S21', dates:'24 mai – 30 août' },
+  { id:'p3', name:'Contenus & Site', color:'#555', weeks:'S22–S23', dates:'6 – 13 sept.' },
+  { id:'p4', name:'Tests & Rodage', color:'#777', weeks:'S24–S25', dates:'20 – 28 sept.' },
+  { id:'p5', name:'Lancement', color:'#CC0000', weeks:'S26', dates:'2 octobre 2026' },
+];
+
+const TASKS = [
+  // PHASE 1
+  { id:'t001', phase:'p1', week:'S01', date:'12 avril', dj:'3 DJ', chantier:'E', title:'Contacter Davina Gariboli', desc:"Email aujourd'hui. Caler disponibilité sur 2 semaines.", tags:['ext:Davina'], dep:'⚠ Bloque B, D, F, G, H, K', milestone:false },
+  { id:'t002', phase:'p1', week:'S01', date:'12 avril', dj:'3 DJ', chantier:'E', title:'Recherche prestataire ads paid', desc:'5 profils LinkedIn Ads + Meta Ads B2B. Partenaire structurel.', tags:['ads:Ads partner'], dep:'⚠ Bloque C + L', milestone:false },
+  { id:'t003', phase:'p1', week:'S01', date:'12 avril', dj:'3 DJ', chantier:'I', title:'Notion — finaliser le cockpit QG', desc:'QG, Cockpit, Planning, Films, Process, LinkedIn brouillons.', tags:['tool:Notion'], dep:'', milestone:false },
+
+  { id:'t004', phase:'p1', week:'S02', date:'19 avril', dj:'3 DJ', chantier:'C', title:'Formaliser le process client (4 volets)', desc:'FIT → Diagnostic → Scripts → Livrable #1 → Hero film + kit → Prescription paid.', tags:['tool:Notion'], dep:'⚠ Incomplet sans prestataire ads', milestone:false },
+  { id:'t005', phase:'p1', week:'S02', date:'19 avril', dj:'3 DJ', chantier:'J', title:'Préparer le dossier banque', desc:'Business plan simplifié. 10 × 25k€. Offre 4 volets. RDV 29/04.', tags:['tool:Notion'], dep:'', milestone:false },
+  { id:'t006', phase:'p1', week:'S02', date:'19 avril', dj:'3 DJ', chantier:'–', title:'Prendre en main Brevo + Buffer', desc:'Brevo : email test. Buffer : connecter LinkedIn, post fictif.', tags:['tool:Brevo','tool:Buffer'], dep:'', milestone:false },
+
+  { id:'t007', phase:'p1', week:'S02+', date:'26 avril', dj:'3+1 DJ', chantier:'E', title:'Rencontres prestataires ads (shortlist)', desc:'Appels découverte. Critères : B2B, LinkedIn Ads, humour comme levier.', tags:['ads:Ads partner'], dep:'', milestone:false },
+  { id:'t008', phase:'p1', week:'S02+', date:'26 avril', dj:'3+1 DJ', chantier:'J', title:'Finaliser dossier banque', desc:'Derniers ajustements avant le RDV du 29/04.', tags:[], dep:'', milestone:false },
+
+  { id:'t009', phase:'p1', week:'S03', date:'29 avril', dj:'3 DJ', chantier:'J', title:'★ RDV Banque — financement ANTICORP', desc:'Présenter le projet, modèle 4 volets. Objectif : ligne de financement.', tags:['banque:Banque'], dep:'', milestone:true },
+  { id:'t010', phase:'p1', week:'S03', date:'29 avril', dj:'3 DJ', chantier:'A', title:'Brief Davina — session 1 territoire de marque', desc:'Valeurs ANTICORP, références visuelles, ce qu\'on refuse. Rouge/noir.', tags:['ext:Davina'], dep:'⚠ Bloque B, D, F, G, H, K', milestone:false },
+
+  { id:'t011', phase:'p1', week:'S04', date:'3 mai', dj:'3 DJ', chantier:'A', title:'Itération logo/typo/charte — session 2 Davina', desc:'Retours sur propositions. Sélectionner une direction ferme.', tags:['ext:Davina'], dep:'', milestone:false },
+  { id:'t012', phase:'p1', week:'S04', date:'3 mai', dj:'3 DJ', chantier:'E+L', title:'Choisir prestataire ads + débuter pricing', desc:'Décision finale. Signer. Décomposition ticket 25k€ entre les 4 volets.', tags:['ads:Ads partner'], dep:'⚠ L bloque M (CGV)', milestone:false },
+
+  { id:'t013', phase:'p1', week:'S05', date:'10 mai', dj:'3 DJ', chantier:'A', title:'Livraison charte finale — session 3 Davina', desc:'Fichiers finaux : logo, charte typo, palette, templates. Débloque 6 chantiers.', tags:['ext:Davina'], dep:'', milestone:false },
+  { id:'t014', phase:'p1', week:'S05', date:'10 mai', dj:'3 DJ', chantier:'K', title:'Créer les templates client', desc:'Brief, devis, feuille de route, rapport post-campagne. Aux couleurs ANTICORP.', tags:['tool:Notion'], dep:'⚠ Attend charte A', milestone:false },
+  { id:'t015', phase:'p1', week:'S05', date:'10 mai', dj:'3 DJ', chantier:'M', title:'Lancer rédaction CGV', desc:'Droits films, PI, paiement, acompte, résiliation. Externe/juriste.', tags:[], dep:'⚠ Attend pricing L', milestone:false },
+
+  { id:'t016', phase:'p1', week:'S06', date:'17 mai', dj:'3 DJ', chantier:'★', title:'MILESTONE — Fondations terminées', desc:'Charte ✓ · Outils ✓ · Financement ✓ · Ads signé ✓ · Pricing ✓ · CGV ✓ · Tournage planifié ✓', tags:['ms:Milestone'], dep:'', milestone:true },
+  { id:'t017', phase:'p1', week:'S06', date:'17 mai', dj:'3 DJ', chantier:'C', title:'Finaliser le process client complet', desc:'4 volets avec prestataire ads. FIT = go/no-go sur la diffusion.', tags:['tool:Notion'], dep:'', milestone:false },
+
+  // PHASE 2
+  { id:'t018', phase:'p2', week:'S07', date:'24 mai', dj:'3 DJ', chantier:'D', title:'Préparation tournage Film 1', desc:'Brief intervenant, repérage, checklist matériel. Esthétique conforme à la charte.', tags:[], dep:'', milestone:false },
+  { id:'t019', phase:'p2', week:'S07', date:'24 mai', dj:'3 DJ', chantier:'G', title:'LinkedIn — 4 piliers + base Notion', desc:"Opinion tranchée · Éducation par la satire · Coulisse authentique · Preuve ROI.", tags:['tool:Notion'], dep:'', milestone:false },
+
+  { id:'t020', phase:'p2', week:'S08', date:'31 mai', dj:'3 DJ', chantier:'D', title:'Tournage Film 1', desc:'Rushes complets. Vérifier sur place avant de libérer l\'équipe.', tags:[], dep:'', milestone:false },
+  { id:'t021', phase:'p2', week:'S08', date:'31 mai', dj:'3 DJ', chantier:'G', title:'LinkedIn — brouillons batch 1 (16 articles)', desc:'Générer avec Claude. Stocker dans Notion. Notion → Buffer → programmer.', tags:['tool:Notion','tool:Buffer'], dep:'', milestone:false },
+
+  { id:'t022', phase:'p2', week:'S09', date:'7 juin', dj:'3 DJ', chantier:'D', title:'Montage Film 1', desc:'Étalonnage, sous-titres. Export 3 formats : LinkedIn 1:1, YouTube 16:9, Story 9:16.', tags:[], dep:'', milestone:false },
+  { id:'t023', phase:'p2', week:'S09', date:'7 juin', dj:'3 DJ', chantier:'B', title:'Site WP — structure et arborescence', desc:'Squelette : Accueil, Films, Process, Contact. Avec la nouvelle charte.', tags:['tool:WordPress'], dep:'', milestone:false },
+
+  { id:'t024', phase:'p2', week:'S10', date:'14 juin', dj:'3 DJ', chantier:'D', title:'Préparation + Tournage Film 2', desc:'Brief, repérage, tournage.', tags:[], dep:'', milestone:false },
+  { id:'t025', phase:'p2', week:'S10', date:'14 juin', dj:'3 DJ', chantier:'B', title:"Site WP — page d'accueil", desc:'Identité ANTICORP. Manifeste, baseline, appel à l\'action.', tags:['tool:WordPress'], dep:'', milestone:false },
+
+  { id:'t026', phase:'p2', week:'S11', date:'21 juin', dj:'3 DJ', chantier:'D', title:'Montage Film 2', desc:'Étalonnage, sous-titres, export 3 formats.', tags:[], dep:'', milestone:false },
+  { id:'t027', phase:'p2', week:'S11', date:'21 juin', dj:'3 DJ', chantier:'G', title:'LinkedIn — brouillons batch 2 (20 articles)', desc:'Dans Notion. Dates programmées post-lancement dans Buffer.', tags:['tool:Notion','tool:Buffer'], dep:'', milestone:false },
+
+  { id:'t028', phase:'p2', week:'S12', date:'28 juin', dj:'3 DJ', chantier:'D', title:'Préparation + Tournage Film 3', desc:'Brief, repérage, tournage.', tags:[], dep:'', milestone:false },
+  { id:'t029', phase:'p2', week:'S12', date:'28 juin', dj:'3 DJ', chantier:'B', title:'Site WP — pages Films & Process', desc:'Offre 4 volets expliquée. FIT mentionné. Pas de jargon.', tags:['tool:WordPress'], dep:'', milestone:false },
+
+  { id:'t030', phase:'p2', week:'S13', date:'5 juil.', dj:'3 DJ', chantier:'D', title:'Montage Film 3', desc:'Étalonnage, sous-titres, export 3 formats.', tags:[], dep:'', milestone:false },
+  { id:'t031', phase:'p2', week:'S13', date:'5 juil.', dj:'3 DJ', chantier:'F', title:'Newsletter — numéros 1 à 3', desc:'Lancement, film 1, film 2. Template charte dans Brevo. Séquence d\'accueil auto.', tags:['tool:Brevo'], dep:'', milestone:false },
+
+  { id:'t032', phase:'p2', week:'S14', date:'12 juil.', dj:'3 DJ', chantier:'D', title:'Préparation + Tournage Film 4', desc:'Brief, repérage, tournage.', tags:[], dep:'', milestone:false },
+  { id:'t033', phase:'p2', week:'S14', date:'12 juil.', dj:'3 DJ', chantier:'B', title:'Site WP — formulaire prospect', desc:'WPForms connecté à Brevo. Ticket 25k€ visible. Filtre naturel.', tags:['tool:WPForms','tool:Brevo'], dep:'', milestone:false },
+
+  { id:'t034', phase:'p2', week:'S15', date:'19 juil.', dj:'3 DJ', chantier:'D', title:'Montage Film 4', desc:'Étalonnage, sous-titres, export 3 formats.', tags:[], dep:'', milestone:false },
+  { id:'t035', phase:'p2', week:'S15', date:'19 juil.', dj:'3 DJ', chantier:'F', title:'Newsletter — numéros 4 à 6', desc:'Film 3, manifeste, aparté production. Séquence d\'accueil auto Brevo.', tags:['tool:Brevo'], dep:'', milestone:false },
+
+  { id:'t036', phase:'p2', week:'S16', date:'26 juil.', dj:'3+1 DJ', chantier:'D', title:'Préparation + Tournage Film 5', desc:'Brief, repérage, tournage.', tags:[], dep:'', milestone:false },
+  { id:'t037', phase:'p2', week:'S16', date:'26 juil.', dj:'3+1 DJ', chantier:'G', title:'LinkedIn — brouillons batch 3 (16 articles)', desc:'52 articles au total dans Notion à la fin de cette semaine.', tags:['tool:Notion','tool:Buffer'], dep:'', milestone:false },
+
+  { id:'t038', phase:'p2', week:'S17', date:'2 août', dj:'3 DJ', chantier:'D', title:'Montage Film 5', desc:'Étalonnage, sous-titres, export 3 formats.', tags:[], dep:'', milestone:false },
+  { id:'t039', phase:'p2', week:'S17', date:'2 août', dj:'3 DJ', chantier:'B', title:'Site WP — SEO de base', desc:'Titres, meta descriptions, balises alt. Ne pas être invisible sur Google.', tags:['tool:WordPress'], dep:'', milestone:false },
+
+  { id:'t040', phase:'p2', week:'S18', date:'9 août', dj:'3+1 DJ', chantier:'D', title:'Préparation + Tournage Films 6 & 7 (back-to-back)', desc:'Grouper si même lieu ou mêmes intervenants.', tags:[], dep:'', milestone:false },
+  { id:'t041', phase:'p2', week:'S18', date:'9 août', dj:'3+1 DJ', chantier:'C', title:'Process client — test sur cas fictif', desc:'Simuler les 4 volets. Identifier les frictions sur le FIT et la prescription paid.', tags:['ads:Ads partner','tool:Notion'], dep:'', milestone:false },
+
+  { id:'t042', phase:'p2', week:'S19', date:'16 août', dj:'3 DJ', chantier:'D', title:'Montage Films 6 & 7', desc:'Étalonnage, sous-titres, export 3 formats pour chaque film.', tags:[], dep:'', milestone:false },
+  { id:'t043', phase:'p2', week:'S19', date:'16 août', dj:'3 DJ', chantier:'H', title:'YouTube — créer et configurer la chaîne', desc:'Bannière ANTICORP. Films en non répertorié. Planification au 2/10.', tags:['tool:YouTube'], dep:'', milestone:false },
+
+  { id:'t044', phase:'p2', week:'S20', date:'23 août', dj:'3 DJ', chantier:'D', title:'Finitions — cohérence visuelle 7 films', desc:'ADN visuel cohérent. Sous-titres vérifiés sur tous les formats.', tags:[], dep:'', milestone:false },
+  { id:'t045', phase:'p2', week:'S20', date:'23 août', dj:'3 DJ', chantier:'G', title:'Créer la page LinkedIn ANTICORP', desc:'Page entreprise distincte du profil perso. Bannière charte, description.', tags:['tool:LinkedIn'], dep:'', milestone:false },
+
+  { id:'t046', phase:'p2', week:'S21', date:'30 août', dj:'3 DJ', chantier:'★', title:'MILESTONE — 7 films en boîte. Plus aucun tournage.', desc:'À partir d\'ici : 100% contenu, site, tests.', tags:['ms:Milestone'], dep:'', milestone:true },
+  { id:'t047', phase:'p2', week:'S21', date:'30 août', dj:'3 DJ', chantier:'G', title:'52 brouillons LinkedIn finalisés dans Notion', desc:'Programmation Buffer prête pour le lancement.', tags:['tool:Notion','tool:Buffer'], dep:'', milestone:false },
+
+  // PHASE 3
+  { id:'t048', phase:'p3', week:'S22', date:'6 sept.', dj:'3 DJ', chantier:'B', title:'Site WP — version finale', desc:'Toutes les pages finalisées. Formulaire testé. Films intégrés. Vérifier sur mobile.', tags:['tool:WordPress'], dep:'', milestone:false },
+  { id:'t049', phase:'p3', week:'S22', date:'6 sept.', dj:'3 DJ', chantier:'G', title:'Manifeste LinkedIn — article de fond', desc:'L\'article fondateur ANTICORP. Premier publié au lancement. Le plus travaillé des 52.', tags:['tool:Notion'], dep:'', milestone:false },
+
+  { id:'t050', phase:'p3', week:'S23', date:'13 sept.', dj:'3 DJ', chantier:'★', title:'MILESTONE — Site en ligne. Version finale publique.', desc:'Visible, fonctionnel, pas encore promu. Regard extérieur : 2 personnes de confiance.', tags:['ms:Milestone'], dep:'', milestone:true },
+  { id:'t051', phase:'p3', week:'S23', date:'13 sept.', dj:'3 DJ', chantier:'B+N', title:'Vérifier parcours prospect + page de confirmation', desc:'Formulaire → email → réponse. Page confirmation : ton ANTICORP.', tags:['tool:Brevo'], dep:'', milestone:false },
+  { id:'t052', phase:'p3', week:'S23', date:'13 sept.', dj:'3 DJ', chantier:'H', title:'Films YouTube planifiés au 2/10', desc:'Passer les films en mode public planifié dans YouTube Studio.', tags:['tool:YouTube'], dep:'', milestone:false },
+
+  // PHASE 4
+  { id:'t053', phase:'p4', week:'S24', date:'20 sept.', dj:'3 DJ', chantier:'G', title:'Publication LinkedIn #1 — test algorithme', desc:'Observer portée, engagement. Ne pas intervenir dans les 2 premières heures.', tags:['tool:Buffer','tool:LinkedIn'], dep:'', milestone:false },
+  { id:'t054', phase:'p4', week:'S24', date:'20 sept.', dj:'3 DJ', chantier:'F', title:'Newsletter test — liste restreinte 10 personnes', desc:'Vérifier rendu mobile, liens, ton. Retours honnêtes.', tags:['tool:Brevo'], dep:'', milestone:false },
+
+  { id:'t055', phase:'p4', week:'S25', date:'28 sept.', dj:'3 DJ', chantier:'★', title:'MILESTONE — Répétition générale. Tout est prêt.', desc:'Checklist complète. Dans 4 jours, c\'est le jour.', tags:['ms:Milestone'], dep:'', milestone:true },
+  { id:'t056', phase:'p4', week:'S25', date:'28 sept.', dj:'3 DJ', chantier:'O', title:'Kit de lancement — document opérationnel', desc:'9h LinkedIn · 12h Film 1 · 18h Newsletter. Rien n\'est improvisé.', tags:['tool:Notion'], dep:'', milestone:false },
+  { id:'t057', phase:'p4', week:'S25', date:'28 sept.', dj:'3 DJ', chantier:'G', title:'Publication LinkedIn #2', desc:'Analyser les retours du #1. Derniers ajustements de ton.', tags:['tool:Buffer'], dep:'', milestone:false },
+
+  // PHASE 5
+  { id:'t058', phase:'p5', week:'S26', date:'2 oct.', dj:'', chantier:'★', title:'9h00 — Article LinkedIn manifeste', desc:'Publier via Buffer. Ne pas répondre aux commentaires avant 11h.', tags:['tool:Buffer','tool:LinkedIn'], dep:'', milestone:true },
+  { id:'t059', phase:'p5', week:'S26', date:'2 oct.', dj:'', chantier:'★', title:'12h00 — Film 1 natif LinkedIn + YouTube public', desc:'Poster nativement sur LinkedIn. YouTube passe automatiquement en public.', tags:['tool:LinkedIn','tool:YouTube'], dep:'', milestone:true },
+  { id:'t060', phase:'p5', week:'S26', date:'2 oct.', dj:'', chantier:'★', title:'18h00 — Newsletter à toute la liste', desc:'Envoyer via Brevo. Lien vers le film 1. Court, percutant.', tags:['tool:Brevo'], dep:'', milestone:true },
+];
+
+const CHANTIERS = [
+  { id:'A', name:'Territoire de marque', dates:'29 avril – 10 mai', taskIds:['t010','t011','t013'] },
+  { id:'B', name:'Site Web', dates:'7 juin – 13 sept.', taskIds:['t023','t025','t029','t033','t039','t048','t050','t051'] },
+  { id:'C', name:'Process client', dates:'19 avril – 9 août', taskIds:['t004','t017','t041'] },
+  { id:'D', name:'Films autopromotionnels', dates:'24 mai – 30 août', taskIds:['t018','t020','t022','t024','t026','t028','t030','t032','t034','t036','t038','t040','t042','t044','t046'] },
+  { id:'E', name:'Prestataire Ads Paid', dates:'12 avril – 10 mai', taskIds:['t001','t002','t007','t012'] },
+  { id:'F', name:'Newsletter', dates:'5 juil. – 20 sept.', taskIds:['t031','t035','t054'] },
+  { id:'G', name:'LinkedIn', dates:'24 mai – 2 oct.', taskIds:['t019','t021','t027','t037','t045','t047','t049','t053','t057','t058'] },
+  { id:'H', name:'YouTube', dates:'16 août – 13 sept.', taskIds:['t043','t052'] },
+  { id:'I', name:'Notion — Cockpit', dates:'Permanent', taskIds:['t003'] },
+  { id:'J', name:'Financement', dates:'19 – 29 avril', taskIds:['t005','t008','t009'] },
+  { id:'K', name:'Charte graphique client', dates:'10 – 17 mai', taskIds:['t014'] },
+  { id:'L', name:'Stratégie de pricing', dates:'3 – 17 mai', taskIds:['t012'] },
+  { id:'M', name:'CGV', dates:'10 – 17 mai', taskIds:['t015'] },
+  { id:'N', name:'Page de confirmation', dates:'6 – 13 sept.', taskIds:['t051'] },
+  { id:'O', name:'Kit de lancement', dates:'28 sept.', taskIds:['t056'] },
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let done = JSON.parse(localStorage.getItem('anticorp-done') || '{}');
+let currentTab = 'semaine';
+let openSections = JSON.parse(localStorage.getItem('anticorp-open') || '{"p1":true}');
+let openWeeks = JSON.parse(localStorage.getItem('anticorp-weeks') || '{}');
+let openChantiers = JSON.parse(localStorage.getItem('anticorp-chantiers') || '{}');
+
+function saveDone() { localStorage.setItem('anticorp-done', JSON.stringify(done)); }
+function saveOpen() { localStorage.setItem('anticorp-open', JSON.stringify(openSections)); }
+function saveWeeks() { localStorage.setItem('anticorp-weeks', JSON.stringify(openWeeks)); }
+function saveChantiers() { localStorage.setItem('anticorp-chantiers', JSON.stringify(openChantiers)); }
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function phaseTasks(phaseId) { return TASKS.filter(t => t.phase === phaseId); }
+function phasePct(phaseId) {
+  const tasks = phaseTasks(phaseId);
+  if (!tasks.length) return 0;
+  const d = tasks.filter(t => done[t.id]).length;
+  return Math.round(d / tasks.length * 100);
+}
+function globalPct() {
+  const d = TASKS.filter(t => done[t.id]).length;
+  return Math.round(d / TASKS.length * 100);
+}
+function chantierPct(ch) {
+  const tasks = ch.taskIds.map(id => TASKS.find(t => t.id === id)).filter(Boolean);
+  if (!tasks.length) return 0;
+  return Math.round(tasks.filter(t => done[t.id]).length / tasks.length * 100);
+}
+
+function tagEl(tag) {
+  const [type, val] = tag.split(':');
+  const cls = type === 'tool' ? 'tag-tool' : type === 'dep' ? 'tag-dep' : type === 'ms' ? 'tag-ms' : type === 'ext' ? 'tag-marque' : type === 'ads' ? 'tag-ads' : type === 'banque' ? 'tag-banque' : 'tag-tool';
+  return `<span class="tag ${cls}">${val}</span>`;
+}
+
+function taskEl(task) {
+  const isDone = !!done[task.id];
+  const depTag = task.dep ? `<span class="tag tag-dep">${task.dep}</span>` : '';
+  const tags = [...task.tags.map(tagEl), depTag].filter(Boolean).join('');
+  return `
+    <div class="task${isDone ? ' done' : ''}${task.milestone ? ' is-milestone' : ''}" onclick="toggleTask('${task.id}')">
+      <div class="task-check"><span class="task-check-icon">✓</span></div>
+      <div class="task-body">
+        <div class="task-letter">${task.chantier}</div>
+        <div class="task-title">${task.title}</div>
+        ${task.desc ? `<div class="task-desc">${task.desc}</div>` : ''}
+        ${tags ? `<div class="task-tags">${tags}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+// RENDER — SEMAINE
+// ═══════════════════════════════════════
+function renderSemaine() {
+  let html = '';
+  PHASES.forEach(ph => {
+    const tasks = phaseTasks(ph.id);
+    const pct = phasePct(ph.id);
+    const isOpen = !!openSections[ph.id];
+
+    // Group tasks by week
+    const weeks = [];
+    const weekMap = {};
+    tasks.forEach(t => {
+      if (!weekMap[t.week]) {
+        weekMap[t.week] = { week:t.week, date:t.date, dj:t.dj, tasks:[] };
+        weeks.push(weekMap[t.week]);
+      }
+      weekMap[t.week].tasks.push(t);
+    });
+
+    html += `
+      <div class="section-hdr" style="border-color:${ph.color}" onclick="toggleSection('${ph.id}')">
+        <span class="section-num">${ph.id.toUpperCase()}</span>
+        <span class="section-name">${ph.name}</span>
+        <span class="section-meta">${ph.weeks}</span>
+        <span class="section-pct">${pct}%</span>
+        <span class="chevron${isOpen ? ' open' : ''}">▶</span>
+      </div>`;
+
+    weeks.forEach(w => {
+      const wKey = ph.id + w.week;
+      const wOpen = !!openWeeks[wKey];
+      const wDone = w.tasks.filter(t => done[t.id]).length;
+      const wTotal = w.tasks.length;
+      const isMilestone = w.tasks.some(t => t.milestone);
+
+      html += `
+        <div class="week-card${isOpen ? ' visible' : ''}" id="wcard-${wKey}">
+          <div class="week-hdr" onclick="toggleWeek('${wKey}')">
+            <span class="week-label">${w.week}</span>
+            <span class="week-date">${w.date}</span>
+            ${isMilestone ? '<span class="tag tag-ms" style="font-size:8px;padding:1px 5px">★</span>' : ''}
+            <span class="week-dj">${w.dj}</span>
+            <span class="week-done">${wDone}/${wTotal}</span>
+          </div>
+          <div class="week-tasks${wOpen ? ' open' : ''}" id="wtasks-${wKey}">
+            ${w.tasks.map(taskEl).join('')}
+          </div>
+        </div>`;
+    });
+  });
+  return html;
+}
+
+// ═══════════════════════════════════════
+// RENDER — CHANTIER
+// ═══════════════════════════════════════
+function renderChantier() {
+  let html = '';
+  CHANTIERS.forEach(ch => {
+    const tasks = ch.taskIds.map(id => TASKS.find(t => t.id === id)).filter(Boolean);
+    const pct = chantierPct(ch);
+    const isOpen = !!openChantiers[ch.id];
+
+    html += `
+      <div class="chantier-card visible">
+        <div class="chantier-hdr" onclick="toggleChantier('${ch.id}')">
+          <div class="chantier-letter">${ch.id}</div>
+          <div class="chantier-info">
+            <div class="chantier-name">${ch.name}</div>
+            <div class="chantier-dates">${ch.dates}</div>
+          </div>
+          <div class="chantier-prog">
+            <div class="chantier-pct">${pct}%</div>
+            <span class="chevron${isOpen ? ' open' : ''}">▶</span>
+          </div>
+        </div>
+        <div class="chantier-tasks${isOpen ? ' open' : ''}" id="ch-tasks-${ch.id}">
+          ${tasks.map(taskEl).join('')}
+        </div>
+      </div>`;
+  });
+  return html;
+}
+
+// ═══════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════
+function toggleTask(id) {
+  done[id] = !done[id];
+  saveDone();
+  updateProgress();
+  // Re-render just this task
+  document.querySelectorAll(`.task`).forEach(el => {
+    if (el.getAttribute('onclick') === `toggleTask('${id}')`) {
+      const task = TASKS.find(t => t.id === id);
+      el.outerHTML = taskEl(task);
+    }
+  });
+  // Re-attach events (simplest approach: re-render)
+  render();
+}
+
+function toggleSection(phaseId) {
+  openSections[phaseId] = !openSections[phaseId];
+  saveOpen();
+  render();
+}
+
+function toggleWeek(wKey) {
+  openWeeks[wKey] = !openWeeks[wKey];
+  saveWeeks();
+  const tasksEl = document.getElementById('wtasks-' + wKey);
+  if (tasksEl) tasksEl.classList.toggle('open', !!openWeeks[wKey]);
+  const hdr = tasksEl?.previousElementSibling;
+}
+
+function toggleChantier(id) {
+  openChantiers[id] = !openChantiers[id];
+  saveChantiers();
+  const el = document.getElementById('ch-tasks-' + id);
+  if (el) el.classList.toggle('open', !!openChantiers[id]);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-semaine').classList.toggle('active', tab === 'semaine');
+  document.getElementById('tab-chantier').classList.toggle('active', tab === 'chantier');
+  render();
+}
+
+function updateProgress() {
+  const pct = globalPct();
+  document.getElementById('globalPct').textContent = pct + '%';
+  document.getElementById('globalBar').style.width = pct + '%';
+}
+
+function updateHeaderPadding() {
+  const hdr = document.getElementById('appHeader');
+  const content = document.getElementById('appContent');
+  const h = hdr.offsetHeight;
+  content.style.paddingTop = h + 'px';
+}
+
+function render() {
+  const inner = document.getElementById('contentInner');
+  inner.innerHTML = currentTab === 'semaine' ? renderSemaine() : renderChantier();
+  updateProgress();
+  setTimeout(updateHeaderPadding, 50);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+render();
+window.addEventListener('resize', updateHeaderPadding);
+</script>
+</body>
+</html>
